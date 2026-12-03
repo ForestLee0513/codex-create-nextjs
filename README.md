@@ -21,8 +21,7 @@
 요청하는 각 페이지에 대해 가능한 자료를 준비하세요.
 
 - **Figma**: 파일 링크와 대상 페이지/프레임을 지정합니다. 접근이 필요한 경우 Codex에서 해당 파일을 읽을 수 있는지도 확인합니다.
-- **PDF**: 저장소 루트의 `wireframes/<page>/wireframe-v1.pdf`에 둡니다.
-- **이미지**: 해당 페이지 폴더인 `wireframes/<page>/`에 함께 둡니다.
+- **PDF 및 이미지**는 `wireframes/<page>/wireframe-v<N>.<확장자>`로 저장합니다. PDF와 이미지를 통틀어 가장 큰 리비전 번호를 선택합니다. 예를 들어 `v2`와 `v10`이 있으면 `v10`을 사용합니다. 리비전이 붙은 파일이 없으면 기존 이미지 파일을 사용합니다.
 - **추가 자료**: 로고, 아이콘, 폰트, 참고 화면, 디자인 토큰이 있다면 파일 경로나 링크를 알려주세요.
 
 예시:
@@ -30,16 +29,15 @@
 ```text
 wireframes/
 └── login/
-    ├── wireframe-v1.pdf
-    ├── login-desktop.png
-    └── login-mobile.png
+    ├── wireframe-v2.pdf
+    └── wireframe-v10.png
 ```
 
 와이어프레임이 없다면 스킬이 제공 여부를 확인합니다. 없다고 답한 경우에도 와이어프레임 없이 진행할지 확인한 뒤 구현을 시작합니다.
 
 ## 3. API 자료
 
-API 연동이 필요한 경우 백엔드 주소를 `BACKEND_API` 환경 변수 또는 프로젝트 루트 `.env`에 설정할 수 있습니다. 스킬은 저장소의 `fetch_openapi.sh`로 OpenAPI 문서를 가져와 계약을 확인합니다.
+API 연동이 필요한 경우 백엔드 주소를 `BACKEND_API` 환경 변수 또는 프로젝트 루트 `.env`에 설정할 수 있습니다. 스킬은 저장소의 `fetch_openapi.sh`로 OpenAPI 문서를 가져와 계약을 확인합니다. 매번 새 응답을 오늘 날짜 폴더의 최대 리비전보다 1 큰 번호로 저장하고 그 파일을 사용합니다.
 
 가져오기에 실패하거나 필요한 API가 문서에 없다면 다음 중 제공 가능한 자료를 준비해 주세요.
 
@@ -51,9 +49,43 @@ API 연동이 필요한 경우 백엔드 주소를 `BACKEND_API` 환경 변수 �
 
 ## 4. 새 Next.js 프로젝트를 시작하는 경우
 
-현재 작업 경로에 Next.js 프로젝트가 없으면 스킬이 그 경로에 앱을 생성할지 먼저 묻습니다. 동의하면 `npx create-next-app .`을 실행한 뒤 원래 페이지/기능 구현 요청을 이어갑니다.
+현재 작업 경로에 Next.js 프로젝트가 없으면 스킬이 그 경로에 앱을 만들지 먼저 묻습니다. 동의하면 임시 폴더에서 `npx create-next-app .`을 실행한 뒤, 생성된 파일을 현재 작업 경로에 상대 경로를 유지해 병합합니다. 같은 경로의 폴더는 새 파일을 합치고, 이미 있는 파일은 덮어쓰지 않습니다. 필수 설정 파일을 안전하게 병합할 수 없는 경우에는 사용자에게 해결 방법을 확인합니다. 파일 병합 후 이번 실행에서 만든 임시 폴더만 제거하고 원래 페이지/기능 요청을 이어갑니다.
 
-충돌을 피하려면 의도한 작업 경로를 Codex에서 열고, `create-next-app`이 기존 파일 때문에 진행할 수 없는 경우를 대비해 중요한 파일을 미리 백업하세요. 스킬은 기존 파일을 강제로 덮어쓰거나 이동하지 않습니다.
+충돌을 줄이려면 의도한 작업 경로를 Codex에서 열고, 중요한 기존 파일을 백업해 두세요. 스킬은 기존 파일을 강제로 덮어쓰거나 이동하지 않습니다.
+
+## 에이전트 실행 순서
+
+```mermaid
+flowchart TD
+    start["create-nextjs-project 실행"] --> project{"Next.js 프로젝트인가?"}
+    project -->|예| guides["프로젝트 지침과 관련 Next.js 문서 확인"]
+    project -->|아니요| approval{"사용자가 프로젝트 생성을 승인했는가?"}
+    approval -->|거절| stop["중단 사유 안내"]
+    approval -->|승인| scaffold["임시 폴더에서 npx create-next-app . 실행"]
+    scaffold -->|실패| cleanup["임시 폴더 정리"] --> stop
+    scaffold -->|성공| merge["상대 경로를 유지해 병합하고 기존 파일 보존"]
+    merge -->|필수 설정 충돌| resolve["사용자에게 해결 방법 확인"] --> merge
+    merge -->|완료| merged["임시 폴더 정리"] --> guides
+    guides --> wireframe{"페이지별 와이어프레임 자료는?"}
+    wireframe -->|Figma| figma["대상 프레임 확인"] --> fetch
+    wireframe -->|PDF 또는 이미지| local["가장 높은 숫자 리비전 선택"] --> fetch
+    wireframe -->|없음| ask["와이어프레임 제공 여부와 미제공 시 진행 의사 확인"] --> fetch
+    fetch["fetch_openapi.sh 실행"] --> api{"사용할 API 계약을 확인했는가?"}
+    api -->|예| latest["오늘 날짜 폴더에 저장된 최신 리비전 사용"] --> inputs
+    api -->|아니요| fallback["대체 API 자료 요청 및 계약 확인"] --> inputs
+    inputs{"구현에 사용할 자료는?"}
+    inputs -->|와이어프레임과 API 계약| full["UI 구현 및 API 연동"]
+    inputs -->|와이어프레임만| ui["UI 구현"]
+    inputs -->|API 계약만| proceed{"와이어프레임 없이 진행하도록 승인했는가?"}
+    proceed -->|예| full
+    proceed -->|거절| stop
+    inputs -->|둘 다 없음| stop
+    full --> finish["프로젝트 지침에 따라 검증하고 결과 안내"]
+    ui --> finish
+```
+
+필수 결정이 필요한 단계에서는 답변을 기다리며, 답변을 받으면 완료한 단계를 반복하지 않고 이어서 진행합니다.
+
 
 ## 요청 템플릿
 

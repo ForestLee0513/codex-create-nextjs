@@ -53,6 +53,40 @@ API 연동이 필요한 경우 백엔드 주소를 `BACKEND_API` 환경 변수 �
 
 충돌을 줄이려면 의도한 작업 경로를 Codex에서 열고, 중요한 기존 파일을 백업해 두세요. 스킬은 기존 파일을 강제로 덮어쓰거나 이동하지 않습니다.
 
+## 에이전트 실행 순서
+
+```mermaid
+flowchart TD
+    start["create-nextjs-project 실행"] --> project{"Next.js 프로젝트인가?"}
+    project -->|예| guides["프로젝트 지침과 관련 Next.js 문서 확인"]
+    project -->|아니요| approval{"사용자가 프로젝트 생성을 승인했는가?"}
+    approval -->|거절| stop["중단 사유 안내"]
+    approval -->|승인| scaffold["임시 폴더에서 npx create-next-app . 실행"]
+    scaffold -->|실패| cleanup["임시 폴더 정리"] --> stop
+    scaffold -->|성공| merge["상대 경로를 유지해 병합하고 기존 파일 보존"]
+    merge -->|필수 설정 충돌| resolve["사용자에게 해결 방법 확인"] --> merge
+    merge -->|완료| merged["임시 폴더 정리"] --> guides
+    guides --> wireframe{"페이지별 와이어프레임 자료는?"}
+    wireframe -->|Figma| figma["대상 프레임 확인"] --> fetch
+    wireframe -->|PDF 또는 이미지| local["가장 높은 숫자 리비전 선택"] --> fetch
+    wireframe -->|없음| ask["와이어프레임 제공 여부와 미제공 시 진행 의사 확인"] --> fetch
+    fetch["fetch_openapi.sh 실행"] --> api{"사용할 API 계약을 확인했는가?"}
+    api -->|예| latest["오늘 날짜 폴더에 저장된 최신 리비전 사용"] --> inputs
+    api -->|아니요| fallback["대체 API 자료 요청 및 계약 확인"] --> inputs
+    inputs{"구현에 사용할 자료는?"}
+    inputs -->|와이어프레임과 API 계약| full["UI 구현 및 API 연동"]
+    inputs -->|와이어프레임만| ui["UI 구현"]
+    inputs -->|API 계약만| proceed{"와이어프레임 없이 진행하도록 승인했는가?"}
+    proceed -->|예| full
+    proceed -->|거절| stop
+    inputs -->|둘 다 없음| stop
+    full --> finish["프로젝트 지침에 따라 검증하고 결과 안내"]
+    ui --> finish
+```
+
+필수 결정이 필요한 단계에서는 답변을 기다리며, 답변을 받으면 완료한 단계를 반복하지 않고 이어서 진행합니다.
+
+
 ## 요청 템플릿
 
 필요한 항목만 채워서 사용하세요.
