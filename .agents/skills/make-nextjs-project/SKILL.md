@@ -1,5 +1,5 @@
 ---
-name: make-nextjs-project
+name: create-nextjs-project
 description: Implement requested pages and features in a Next.js app, or offer to scaffold one in the current workspace with create-next-app before continuing.
 metadata:
   short-description: Build or scaffold a Next.js project
