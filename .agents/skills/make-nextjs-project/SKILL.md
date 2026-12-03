@@ -43,6 +43,8 @@ Complete every authorized stage in one continuous run: inspect inputs and projec
 - Follow the project's package manager, code organization, language, import, styling, and environment conventions when documented. Avoid inventing project conventions when setting up a fresh app; use the generated project configuration and the user's choices.
 - Build responsive layouts and add interactions or animation when they support the requested experience.
 - Follow the project's verification instructions. Do not claim checks that were not run.
+- For a UI change, start the app on the project's assigned default port (normally `3000`) and verify the requested screen once. Prefer the configured browser tool; use an HTTP or code-level check only when browser verification is unavailable.
+- After verification, stop the development server started for this task. Do not leave it running; the user will start it when they want to use the app. Never stop a process that was already using the port before this task.
 
 ## Finish
 
