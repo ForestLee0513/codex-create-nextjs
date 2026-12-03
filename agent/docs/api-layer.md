@@ -18,7 +18,7 @@ Each backend domain gets **four files** (see `api/auth/` as the reference implem
 ## OpenAPI-based integration
 
 1. Run `bash ./fetch_openapi.sh` from the repository root. The script reads the backend URL from the `BACKEND_API` environment variable, then from `BACKEND_API` in the root `.env`, and defaults to `http://localhost:8000`. It fetches `/openapi.json` from that URL.
-2. Use the generated file reported by the script, `openapi/<YYYY-MM-DD>/openapi_v<N>.json`. Find the target operation under `paths` and verify its HTTP method, path, parameters, request body, response status codes, and schemas. Follow any `$ref` references to their definitions.
+2. Use the generated file reported by the script, `openapi/<YYYY-MM-DD>/openapi_v<N>.json`. Revisions are scoped to each date. A successful fetch saves the fresh response at one above the highest numeric revision in today's folder, even if revision numbers have gaps. Find the target operation under `paths` and verify its HTTP method, path, parameters, request body, response status codes, and schemas. Follow any `$ref` references to their definitions.
 3. Update the domain's `constants.ts` and `types.ts` to match the verified contract. Use the shared Axios client in `requests.ts` and add a query or mutation in `queries.ts` when the UI needs server state.
 4. If the fetch fails or the target operation is missing from the generated JSON, ask the user for a separate API specification, API files, or backend source code. Use the contract verified from the supplied material for integration.
 

@@ -10,9 +10,9 @@ Complete all authorized steps in one run; do not stop at intermediate milestones
 
 1. **Check wireframe availability for each requested page.**
    - **Figma MCP provided**: Inspect the target screen with Figma MCP and use it to guide the UI implementation. Use the fetched OpenAPI JSON for API integration. If the fetch fails, follow step 3.
-   - **Image or PDF provided**: Use the page-specific definition in `wireframes/<page>/` at the repository root. Store PDFs using the `wireframes/<page>/wireframe-v1.pdf` naming pattern and look for images in the same page directory.
+   - **Image or PDF provided**: Use the page-specific definition in `wireframes/<page>/` at the repository root. Name PDFs and images `wireframe-v<N>.<ext>` under that directory. Select the highest numeric `N` across formats and use only that revision. If no versioned files exist, use the existing unversioned images as a fallback.
    - **No wireframe provided**: Ask whether the user has a wireframe to provide and, if none is available, whether they want implementation to proceed without one. Implement the page without a wireframe only after the user confirms.
-2. **Attempt to fetch OpenAPI.** Run `bash ./fetch_openapi.sh` from the repository root. When adding or changing an API integration, use the JSON file reported by the script and follow the [API layer guide](agent/docs/api-layer.md).
+2. **Attempt to fetch OpenAPI.** Run `bash ./fetch_openapi.sh` from the repository root. When adding or changing an API integration, use the JSON file reported by the script, which saves the fresh response at the highest numeric revision in today's folder and follow the [API layer guide](agent/docs/api-layer.md).
 3. **Ask for fallback API material if the fetch fails.** Ask whether the user can provide a separate API specification, API files, or backend source code. Use the supplied material to verify the API contract.
 4. **Implement using the verified inputs.** Follow the wireframe where available and integrate APIs whose contracts can be verified. If only a wireframe is available, implement the UI. If only API material is available, proceed with page implementation after the user confirms in step 1.
 5. **Stop if both inputs are missing.** If there is neither a wireframe nor usable API material, stop before implementation and report what is missing.

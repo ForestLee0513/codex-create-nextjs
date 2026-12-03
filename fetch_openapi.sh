@@ -27,10 +27,16 @@ openapi_url="${base_url}/openapi.json"
 date_dir="openapi/$(date +%F)"
 mkdir -p "$date_dir"
 
-version=1
-while [[ -e "$date_dir/openapi_v${version}.json" ]]; do
-  ((version += 1))
+latest_version=0
+for snapshot in "$date_dir"/openapi_v*.json; do
+  filename=${snapshot##*/}
+  [[ "$filename" =~ ^openapi_v([0-9]+)\.json$ ]] || continue
+  revision=$((10#${BASH_REMATCH[1]}))
+  if ((revision > latest_version)); then
+    latest_version=$revision
+  fi
 done
+version=$((latest_version + 1))
 
 output="$date_dir/openapi_v${version}.json"
 tmp_file=$(mktemp "$date_dir/.openapi_v${version}.XXXXXX")

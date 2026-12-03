@@ -38,8 +38,8 @@ Complete every authorized stage in one continuous run: inspect inputs and projec
 
 ## Implement the request
 
-- Check whether a wireframe is available for each requested page. Follow the root `AGENTS.md` for asking about missing wireframes and for implementation boundaries.
-- When an API integration is needed, use the repository's documented OpenAPI-fetch workflow and only integrate contracts that can be verified. If fetching fails, request fallback API material as directed by `AGENTS.md`.
+- For each requested page, select the highest numeric wireframe revision according to `AGENTS.md` (for example, `v10` over `v9`). Follow the root `AGENTS.md` for asking about missing wireframes and for implementation boundaries.
+- When an API integration is needed, use the fresh OpenAPI snapshot reported by `fetch_openapi.sh` (the highest numeric revision in today's folder) and only integrate contracts that can be verified. If fetching fails, request fallback API material as directed by `AGENTS.md`.
 - Follow the project's package manager, code organization, language, import, styling, and environment conventions when documented. Avoid inventing project conventions when setting up a fresh app; use the generated project configuration and the user's choices.
 - Build responsive layouts and add interactions or animation when they support the requested experience.
 - Follow the project's verification instructions. Do not claim checks that were not run.
