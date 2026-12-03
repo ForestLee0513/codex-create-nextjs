@@ -9,6 +9,10 @@ metadata:
 
 Use this skill when the user asks to build or modify a web page or feature in this workspace.
 
+## Run the task end to end
+
+Complete every authorized stage in one continuous run: inspect inputs and project guidance, scaffold if approved, reconcile files, fetch and verify API material, implement the requested work, and perform the required verification. Do not stop or ask for progress confirmation after finishing an intermediate stage. Pause only at genuine decision gates already required by the repository instructions, such as approval to scaffold a non-Next.js workspace, whether to proceed without a missing wireframe, missing API contract material after a failed fetch, or an unresolved file or configuration conflict. If a required answer is pending, do not repeat completed work; when the user responds, resume from that exact gate and continue through the remaining stages. When work independent of a pending answer is possible, continue it while waiting.
+
 ## Start by identifying the workspace
 
 1. Inspect the workspace root before editing. Treat it as an existing Next.js project when its `package.json` declares `next` and the project has a Next.js app or pages entry point. A folder name or an `AGENTS.md` mentioning Next.js is not sufficient evidence by itself.

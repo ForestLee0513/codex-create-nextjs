@@ -2,6 +2,10 @@
 
 Implement the pages and features requested for the project. Follow the project conventions in [agent/project.md](agent/project.md). Build responsive layouts and use interactions and animation where they support the user experience.
 
+## End-to-end execution
+
+Complete all authorized steps in one run; do not stop at intermediate milestones or ask for routine progress confirmation. Pause only for user decisions explicitly required by this workflow, including proceeding without a wireframe, providing fallback API material when the OpenAPI fetch fails, or resolving a conflict that cannot be merged safely. If a required answer is pending, resume from that point after the user responds without repeating completed work. Continue independent work that does not depend on the answer.
+
 ## Frontend implementation workflow
 
 1. **Check wireframe availability for each requested page.**
