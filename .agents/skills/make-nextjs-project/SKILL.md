@@ -28,6 +28,8 @@ Complete every authorized stage in one continuous run: inspect inputs and projec
 6. After scaffolding and cleanup, inspect the workspace files and instructions, including any `AGENTS.md`, package scripts, and installed framework documentation. Then continue with the user's original request. Do not stop after creating the scaffold if the original request also asked for a page or feature.
 7. For an existing Next.js project, continue directly with the requested implementation.
 
+For this workspace, keep Next.js agent feedback disabled. Recent `create-next-app` defaults may add `experimental.agentFeedback: true`; set it to `false` in the merged `next.config` before running Next.js. Do not add or retain the `nextjs-agent-feedback` managed block in `AGENTS.md`, and do not run the agent feedback reporting command. Setting the option to `false` also tells `next dev` to remove a previously generated block while preserving the rest of `AGENTS.md`.
+
 ## Read preparation and project guidance
 
 - Read [`agent/README.md`](../../../agent/README.md) for the user's pre-work checklist and expected wireframe/API materials when it exists.
