@@ -12,10 +12,17 @@ Use this skill when the user asks to build or modify a web page or feature in th
 ## Start by identifying the workspace
 
 1. Inspect the workspace root before editing. Treat it as an existing Next.js project when its `package.json` declares `next` and the project has a Next.js app or pages entry point. A folder name or an `AGENTS.md` mentioning Next.js is not sufficient evidence by itself.
-2. If it is not already a Next.js project, ask whether the user wants a Next.js app created in the current workspace before doing project implementation. Explain that this will run `npx create-next-app .` in the current path. Wait for an explicit yes; if declined, stop the Next.js implementation workflow.
-3. After the user agrees, run exactly `npx create-next-app .` from the workspace root and complete its prompts using the user's choices. Do not add `--force` or remove, overwrite, or relocate existing files to get past a conflict. If the command reports that existing files prevent scaffolding, stop and explain the conflict so the user can choose how to proceed.
-4. After scaffolding succeeds, inspect the generated files and instructions, including any generated `AGENTS.md`, package scripts, and installed framework documentation. Then continue with the user's original request in the newly created app. Do not stop after creating the scaffold if the original request also asked for a page or feature.
-5. For an existing Next.js project, continue directly with the requested implementation.
+2. If it is not already a Next.js project, ask whether the user wants a Next.js app created in the current workspace before doing project implementation. Explain that the app will first be initialized in a temporary folder and then merged into the current workspace. Wait for an explicit yes; if declined, stop the Next.js implementation workflow.
+3. After the user agrees, create a uniquely named temporary directory for this run. Run `npx create-next-app .` from inside that empty temporary directory and complete its prompts using the user's choices. Do not initialize the app directly in the non-Next.js workspace.
+4. After scaffolding succeeds, inspect the generated files and the workspace tree. Merge generated files back into the workspace while preserving their relative paths:
+   - For a generated directory whose path does not exist in the workspace, move that directory into place.
+   - If the same directory already exists, keep the workspace directory and merge only generated children whose paths do not conflict. Never place the app as a nested project folder.
+   - If a generated file's path already exists, keep the workspace file; never overwrite it automatically. Reconcile essential configuration such as `package.json`, `.gitignore`, `tsconfig.json`, Next.js config, and lint config by adding only compatible missing setup. If the conflict cannot be reconciled safely, pause and ask the user how to resolve it.
+   - For lockfiles, keep the workspace's package-manager choice and lockfile. After reconciling dependencies, refresh the lockfile with that package manager when needed; do not replace it with the temporary app's lockfile.
+   - Preserve existing routes and source files. Add generated starter routes only when their destination is unused; if a route conflicts, keep the existing route and integrate the requested feature into the existing structure when appropriate.
+5. Once files are merged and the resulting project configuration is inspected, remove only the exact temporary directory created for this run. Clean it up after a failed scaffold as well. Never remove or clean a path unless it is confirmed to be the temporary directory created by this run.
+6. After scaffolding and cleanup, inspect the workspace files and instructions, including any `AGENTS.md`, package scripts, and installed framework documentation. Then continue with the user's original request. Do not stop after creating the scaffold if the original request also asked for a page or feature.
+7. For an existing Next.js project, continue directly with the requested implementation.
 
 ## Read preparation and project guidance
 
